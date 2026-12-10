@@ -17,6 +17,7 @@ Windows 10/11 · **Docker Desktop (backend WSL2)** · Git · Python 3.11 · VS C
 git clone <url-du-depot> && cd vidp-edge
 docker compose up -d --build
 bash scripts/smoke_test.sh        # doit afficher SUCCES
+# ss
 ```
 | Service | URL |
 |---|---|
