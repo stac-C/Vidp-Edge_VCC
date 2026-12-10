@@ -1,0 +1,6 @@
+apiVersion: 1
+providers:
+  - name: vidp-edge
+    folder: VidP-Edge
+    type: file
+    options: {path: /var/lib/grafana/dashboards}

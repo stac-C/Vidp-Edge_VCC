@@ -1,0 +1,3 @@
+[
+  {"name": "cloud", "listen": "[::]:8666", "upstream": "cloud-api:8000", "enabled": true}
+]

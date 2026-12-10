@@ -1,0 +1,64 @@
+# VidP-Edge : environnement de développement local (phase 1).
+# L'Edge parle au Cloud en passant par Toxiproxy : c'est lui qui simule le WAN (coupure, délai, débit limité).
+name: vidp-edge
+
+services:
+  cloud-api:
+    build: ./cloud
+    ports: ["8000:8000"]
+    volumes: ["cloud-data:/data"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  toxiproxy:
+    image: ghcr.io/shopify/toxiproxy:2.9.0
+    command: ["-host=0.0.0.0", "-config=/config/toxiproxy.json"]
+    volumes: ["./experiments/toxiproxy:/config:ro"]
+    ports:
+      - "8474:8474"   # API de contrôle (scripts/wan.sh)
+      - "8666:8666"   # WAN simulé Edge -> Cloud
+    depends_on: [cloud-api]
+
+  edge:
+    build: ./edge
+    environment:
+      CLOUD_URL: http://toxiproxy:8666
+      EVENT_RATE: ${EVENT_RATE:-2}
+      SOURCE_ID: ${SOURCE_ID:-edge-01}
+      SEED: ${SEED:-42}
+    volumes:
+      - edge-data:/data
+      - ./videos:/videos:ro
+    ports: ["9100:9100"]
+    depends_on: [toxiproxy]
+
+  prometheus:
+    image: prom/prometheus:v2.55.1
+    volumes: ["./monitoring/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro"]
+    ports: ["9090:9090"]
+    depends_on: [edge, cloud-api]
+
+  grafana:
+    image: grafana/grafana:11.3.0
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:-admin}   # local uniquement : à changer avant tout déploiement AWS
+      GF_USERS_ALLOW_SIGN_UP: "false"
+    volumes:
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
+    ports: ["3001:3000"]
+    depends_on: [prometheus]
+
+  web:
+    image: nginx:1.27-alpine
+    volumes: ["./web:/usr/share/nginx/html:ro"]
+    ports: ["3000:80"]
+    depends_on: [cloud-api]
+
+volumes:
+  cloud-data:
+  edge-data:
