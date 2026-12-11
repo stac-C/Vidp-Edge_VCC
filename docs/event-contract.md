@@ -1,4 +1,4 @@
-# Contrat d'interface Edge ↔ Cloud (v0.1)
+# Contrat d'interface Edge ↔ Cloud (v0.2)
 
 Source de vérité : `schemas/event.json`. Toute modification passe par une PR relue par Claudy **et** Divane.
 
@@ -9,7 +9,8 @@ Source de vérité : `schemas/event.json`. Toute modification passe par une PR r
 | `t_capture_ms` | entier (ms, UTC) | **début** de la mesure de latence |
 | `t_edge_ms` | entier (ms, UTC) | fin du traitement Edge |
 | `detections[]` | liste | `class`, `confidence` (0–1), `bbox` `[x,y,l,h]` |
-| `clip_required` | booléen | un extrait vidéo doit aussi être transféré (phase 4+) |
+| `clip_required` | booléen | l'extrait `clip_id` est **sélectionné pour le transfert** (règle : confiance ≥ `CLIP_MIN_CONF`) |
+| `clip_id` | chaîne ou null | identifiant de l'extrait **local** associé (présent même si non sélectionné) |
 
 Le Cloud ajoute `t_cloud_ms` à la réception : **latence = t_cloud_ms − t_capture_ms**.
 
@@ -26,3 +27,9 @@ Edge : `edge_events_generated_total`, `edge_events_acked_total`, `edge_send_fail
 Cloud : `cloud_events_total`, `cloud_duplicates_total`, `cloud_event_latency_seconds`.
 
 > Limite connue : en phase 1, Edge et Cloud tournent sur la même machine donc partagent la même horloge. Sur AWS, il faudra synchroniser (chrony) ou mesurer côté Edge.
+
+## Changements v0.2 (phase 2)
+- Ajout de `clip_id` (optionnel). `event_id` devient déterministe pour les sources vidéo (`<source>-<video>-L<boucle>-E<n°>`).
+- `/stats` expose aussi `latency_edge_to_cloud_ms` (t_cloud − t_edge) pour isoler réseau + Cloud du traitement Edge.
+- Nouvelles métriques Edge : `edge_frames_read_total`, `edge_frames_analyzed_total`, `edge_episodes_total`, `edge_clips_selected_total`, `edge_clip_bytes_total`, `edge_detect_seconds`.
+- Latence mesurée = capture de la **première** image détectée → disponibilité Cloud ; elle contient donc le délai de confirmation (`MIN_FRAMES / PROCESS_FPS`, 0,4 s par défaut).

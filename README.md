@@ -17,7 +17,6 @@ Windows 10/11 · **Docker Desktop (backend WSL2)** · Git · Python 3.11 · VS C
 git clone <url-du-depot> && cd vidp-edge
 docker compose up -d --build
 bash scripts/smoke_test.sh        # doit afficher SUCCES
-
 ```
 | Service | URL |
 |---|---|
@@ -53,8 +52,16 @@ cd ../cloud && pip install -r requirements-dev.txt && python -m pytest -q
 | Lynn Sha | remplacer `web/index.html` par une app React/Vite ; 1er dashboard Grafana ; squelette du rapport | page « API OK » |
 | Claudy | `bash experiments/check_env.sh` → renseigner `docs/decisions.md` | D1–D3 remplies |
 
+## Phase 2 — détection réelle (Steve)
+```bash
+# déposer des .mp4 dans ./videos, puis :
+SOURCE_MODE=video docker compose up -d --build        # PowerShell : $env:SOURCE_MODE="video"; docker compose up -d --build
+```
+Détails, paramètres, résultats de référence et travail attendu : **`docs/phase2-detection.md`**.
+Outils : `python -m vidp_edge.synth` (vidéo de test + vérité terrain), `python -m vidp_edge.run_video` (essai sans Cloud), `python -m vidp_edge.evaluate`.
+
 ## Sécurité (règles dès le départ)
 Aucun secret dans Git (`.env`, clés AWS, `*.tfvars` sont ignorés) · conteneurs non-root · identifiants Grafana par défaut **réservés au local**.
 
 ## Limites connues de la phase 1
-Événements **factices** (la détection OpenCV arrive en phase 2) · pas encore de transfert d'extraits vidéo vers S3 · SQLite côté Cloud · horloge commune Edge/Cloud.
+Détection de mouvement uniquement (pas de classes d'objets) · extraits conservés en local, pas encore transférés vers S3 (phase 4) · SQLite côté Cloud · horloge commune Edge/Cloud.

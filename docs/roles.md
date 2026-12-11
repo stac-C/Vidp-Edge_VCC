@@ -2,7 +2,7 @@
 
 | Membre | Rôle | Dossiers dont il est responsable | Présente en démo |
 |---|---|---|---|
-| **Steve** | Vidéo Edge (OpenCV, détection) | `edge/src/vidp_edge/generator.py` → détection réelle, `video_probe.py` | Traitement local et sélection des extraits |
+| **Steve** | Vidéo Edge (OpenCV, détection) | `edge/src/vidp_edge/detector.py`, `pipeline.py`, `synth.py`, `evaluate.py`, `run_video.py`, `video_probe.py` | Traitement local et sélection des extraits |
 | **Divane** | Buffer, résilience, synchronisation | `edge/src/vidp_edge/buffer.py`, `sender.py`, `edge/tests/` | Coupure WAN et reprise sans doublon |
 | **Princesse** | AWS, Terraform, S3 (binôme : Claudy, 2 premières semaines) | `infra/terraform/` | Infrastructure as Code et déploiement AWS |
 | **Lynn Sha** | Dashboard React, Grafana, rapport | `web/`, `monitoring/grafana/`, `docs/rapport/` | Dashboard et résultats des mesures |

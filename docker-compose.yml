@@ -29,6 +29,13 @@ services:
       EVENT_RATE: ${EVENT_RATE:-2}
       SOURCE_ID: ${SOURCE_ID:-edge-01}
       SEED: ${SEED:-42}
+      SOURCE_MODE: ${SOURCE_MODE:-synthetic}      # synthetic (phase 1) | video (phase 2 : MP4 de ./videos ou caméra)
+      VIDEO_DIR: /videos
+      CLIP_DIR: /data/clips
+      CAMERA_SOURCE: ${CAMERA_SOURCE:-}           # ex. rtsp://... ou http://IP:8080/video (webcam USB non transmise à Docker sous Windows)
+      REALTIME: ${REALTIME:-1}
+      LOOP: ${LOOP:-1}
+      CLIP_MIN_CONF: ${CLIP_MIN_CONF:-0.75}
     volumes:
       - edge-data:/data
       - ./videos:/videos:ro

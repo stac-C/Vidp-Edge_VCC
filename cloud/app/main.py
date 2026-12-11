@@ -45,6 +45,7 @@ class Event(BaseModel):
     t_edge_ms: int = Field(ge=0)
     detections: list[Detection]
     clip_required: bool
+    clip_id: str | None = None
 
 
 @contextmanager
@@ -118,7 +119,7 @@ def list_events(limit: int = 50):
     return [
         {"event_id": r[0], "video_id": r[1], "source": r[2], "seq": r[3], "t_capture_ms": r[4],
          "t_cloud_ms": r[5], "latency_ms": r[6], "clip_required": bool(r[7]),
-         "detections": json.loads(r[8])["detections"]}
+         "clip_id": json.loads(r[8]).get("clip_id"), "detections": json.loads(r[8])["detections"]}
         for r in rows
     ]
 
@@ -129,6 +130,7 @@ def stats():
         total = c.execute("SELECT COUNT(*) FROM events").fetchone()[0]
         last = c.execute("SELECT MAX(t_cloud_ms) FROM events").fetchone()[0]
         lats = sorted(r[0] for r in c.execute("SELECT latency_ms FROM events"))
+        wan = sorted(r[0] for r in c.execute("SELECT t_cloud_ms - t_edge_ms FROM events"))
     now_ms = int(time.time() * 1000)
     return {
         "total_events": total,
@@ -136,6 +138,9 @@ def stats():
         "edge_connected": bool(last and (now_ms - last) / 1000 < EDGE_TIMEOUT_S),
         "latency_ms": {"p50": percentile(lats, 50), "p95": percentile(lats, 95),
                        "p99": percentile(lats, 99), "max": lats[-1] if lats else None},
+        # délai entre la fin du traitement Edge et la disponibilité Cloud (isole réseau + Cloud du traitement Edge)
+        "latency_edge_to_cloud_ms": {"p50": percentile(wan, 50), "p95": percentile(wan, 95),
+                                     "p99": percentile(wan, 99), "max": wan[-1] if wan else None},
     }
 
 

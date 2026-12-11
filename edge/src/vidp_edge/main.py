@@ -32,6 +32,46 @@ def producer(buf: Buffer, stop: threading.Event):
         stop.wait(max(0.0, nxt - time.monotonic()))
 
 
+def producer_video(buf: Buffer, stop: threading.Event):
+    """Source réelle : fichiers MP4 de VIDEO_DIR (en boucle si LOOP=1) ou caméra (CAMERA_SOURCE)."""
+    import glob
+    import os
+
+    from .detector import MotionDetector
+    from .pipeline import PipelineConfig, VideoPipeline
+
+    pc = PipelineConfig(process_fps=cfg.PROCESS_FPS, min_frames=cfg.MIN_FRAMES, gap_s=cfg.GAP_S,
+                        pre_roll_s=cfg.PRE_ROLL_S, clip_width=cfg.CLIP_WIDTH, clip_min_conf=cfg.CLIP_MIN_CONF,
+                        max_episode_s=cfg.MAX_EPISODE_S, realtime=cfg.REALTIME)
+
+    def on_event(ev):
+        buf.add(ev)
+        GENERATED.inc()
+
+    loop = 0
+    while not stop.is_set():
+        sources = [cfg.CAMERA_SOURCE] if cfg.CAMERA_SOURCE else sorted(glob.glob(os.path.join(cfg.VIDEO_DIR, "*.mp4")))
+        if not sources:
+            print(f"[edge] aucune vidéo dans {cfg.VIDEO_DIR} (ajouter des .mp4 ou définir CAMERA_SOURCE)", flush=True)
+            stop.wait(5)
+            continue
+        for src in sources:
+            if stop.is_set():
+                return
+            detector = MotionDetector(min_area_ratio=cfg.MIN_AREA_RATIO)   # fond réappris pour chaque source
+            pipe = VideoPipeline(pc, detector, cfg.CLIP_DIR, cfg.SOURCE_ID, on_event=on_event)
+            try:
+                summary = pipe.run(src, loop=loop, stop=stop)
+                print(f"[edge] {summary['video_id']}: {summary['n_episodes']} épisodes, "
+                      f"{summary['n_selected']} extraits sélectionnés, {summary['proc_fps']} i/s", flush=True)
+            except Exception as exc:  # une source illisible ne doit pas tuer l'Edge
+                print(f"[edge] erreur source {src}: {exc}", flush=True)
+                stop.wait(2)
+        loop += 1
+        if not (cfg.LOOP or cfg.CAMERA_SOURCE):
+            return
+
+
 def sender_loop(buf: Buffer, stop: threading.Event):
     sender = Sender(cfg.CLOUD_URL, cfg.SEND_TIMEOUT)
     fails = 0
@@ -66,8 +106,9 @@ def main():
     for sig in (signal.SIGINT, signal.SIGTERM):
         signal.signal(sig, lambda *_: stop.set())
     start_http_server(cfg.METRICS_PORT)
-    print(f"[edge] source={cfg.SOURCE_ID} cloud={cfg.CLOUD_URL} rate={cfg.EVENT_RATE}/s", flush=True)
-    threads = [threading.Thread(target=producer, args=(buf, stop), daemon=True),
+    print(f"[edge] mode={cfg.SOURCE_MODE} source={cfg.SOURCE_ID} cloud={cfg.CLOUD_URL}", flush=True)
+    prod = producer_video if cfg.SOURCE_MODE == "video" else producer
+    threads = [threading.Thread(target=prod, args=(buf, stop), daemon=True),
                threading.Thread(target=sender_loop, args=(buf, stop), daemon=True)]
     for t in threads:
         t.start()

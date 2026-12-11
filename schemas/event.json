@@ -4,27 +4,87 @@
   "description": "Contrat Edge -> Cloud. Les horodatages sont en millisecondes depuis l'epoch (UTC).",
   "type": "object",
   "additionalProperties": false,
-  "required": ["event_id", "video_id", "source", "seq", "t_capture_ms", "t_edge_ms", "detections", "clip_required"],
+  "required": [
+    "event_id",
+    "video_id",
+    "source",
+    "seq",
+    "t_capture_ms",
+    "t_edge_ms",
+    "detections",
+    "clip_required"
+  ],
   "properties": {
-    "event_id": {"type": "string", "minLength": 8, "description": "Identifiant unique, stable : sert à la déduplication."},
-    "video_id": {"type": "string", "minLength": 1},
-    "source": {"type": "string", "minLength": 1, "description": "Fichier ou caméra d'origine."},
-    "seq": {"type": "integer", "minimum": 0, "description": "Numéro d'ordre dans la source."},
-    "t_capture_ms": {"type": "integer", "minimum": 0, "description": "Instant de capture de l'image (début de la mesure de latence)."},
-    "t_edge_ms": {"type": "integer", "minimum": 0, "description": "Instant où l'Edge a fini son traitement."},
+    "event_id": {
+      "type": "string",
+      "minLength": 8,
+      "description": "Identifiant unique, stable : sert à la déduplication."
+    },
+    "video_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Fichier ou caméra d'origine."
+    },
+    "seq": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Numéro d'ordre dans la source."
+    },
+    "t_capture_ms": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Instant de capture de l'image (début de la mesure de latence)."
+    },
+    "t_edge_ms": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Instant où l'Edge a fini son traitement."
+    },
     "detections": {
       "type": "array",
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["class", "confidence", "bbox"],
+        "required": [
+          "class",
+          "confidence",
+          "bbox"
+        ],
         "properties": {
-          "class": {"type": "string"},
-          "confidence": {"type": "number", "minimum": 0, "maximum": 1},
-          "bbox": {"type": "array", "items": {"type": "integer"}, "minItems": 4, "maxItems": 4, "description": "[x, y, largeur, hauteur] en pixels"}
+          "class": {
+            "type": "string"
+          },
+          "confidence": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "bbox": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            },
+            "minItems": 4,
+            "maxItems": 4,
+            "description": "[x, y, largeur, hauteur] en pixels"
+          }
         }
       }
     },
-    "clip_required": {"type": "boolean", "description": "Vrai si un extrait vidéo doit aussi être transféré."}
+    "clip_required": {
+      "type": "boolean",
+      "description": "Vrai si l'extrait (clip_id) est sélectionné pour être transféré vers le Cloud."
+    },
+    "clip_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Identifiant de l'extrait vidéo local associé à l'événement (null si aucun)."
+    }
   }
 }
