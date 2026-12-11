@@ -1,53 +1,13 @@
 <!doctype html>
-<html lang="fr">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>VidP-Edge — Dashboard (squelette phase 1)</title>
-<style>
-  :root { --navy:#12304a; --teal:#176b87; --ok:#1b7f4b; --ko:#b3261e; }
-  body { font-family: "Times New Roman", serif; margin: 0; background:#f6f8fa; color:#1c1c1c; }
-  header { background: var(--navy); color:#fff; padding: 14px 24px; }
-  main { max-width: 1000px; margin: 20px auto; padding: 0 16px; }
-  .cards { display:grid; grid-template-columns: repeat(auto-fit,minmax(200px,1fr)); gap:12px; margin-bottom:20px; }
-  .card { background:#fff; border:1px solid #d5dde3; border-radius:6px; padding:12px 16px; }
-  .card h3 { margin:0 0 6px; font-size:14px; color:var(--teal); text-transform:uppercase; }
-  .big { font-size:26px; font-weight:bold; }
-  table { width:100%; border-collapse:collapse; background:#fff; }
-  th { background:var(--navy); color:#fff; padding:8px; text-align:left; }
-  td { padding:6px 8px; border-bottom:1px solid #d5dde3; font-size:14px; }
-  .ok { color:var(--ok); } .ko { color:var(--ko); }
-</style>
-</head>
-<body>
-<header><h2 style="margin:0">VidP-Edge — Dashboard</h2><small>Squelette de la phase 1 : à remplacer par l'application React (Lynn Sha)</small></header>
-<main>
-  <div class="cards">
-    <div class="card"><h3>API Cloud</h3><div class="big" id="api">…</div></div>
-    <div class="card"><h3>Edge connecté</h3><div class="big" id="edge">…</div></div>
-    <div class="card"><h3>Événements reçus</h3><div class="big" id="total">…</div></div>
-    <div class="card"><h3>Latence p95 (ms)</h3><div class="big" id="p95">…</div></div>
-  </div>
-  <table>
-    <thead><tr><th>Événement</th><th>Source</th><th>Classes détectées</th><th>Latence (ms)</th><th>Extrait requis</th></tr></thead>
-    <tbody id="rows"></tbody>
-  </table>
-</main>
-<script>
-const API = (location.hostname || "localhost") + ":8000";
-const base = "http://" + API;
-async function refresh() {
-  try {
-    const [s, e] = await Promise.all([fetch(base + "/stats").then(r => r.json()), fetch(base + "/events?limit=15").then(r => r.json())]);
-    api.textContent = "API OK"; api.className = "big ok";
-    edge.textContent = s.edge_connected ? "Oui" : "Non"; edge.className = "big " + (s.edge_connected ? "ok" : "ko");
-    total.textContent = s.total_events; p95.textContent = s.latency_ms.p95 ?? "—";
-    rows.innerHTML = e.map(x => `<tr><td>${x.event_id}</td><td>${x.source}</td><td>${x.detections.map(d => d.class).join(", ")}</td><td>${x.latency_ms}</td><td>${x.clip_required ? "oui" : "non"}</td></tr>`).join("");
-  } catch (err) {
-    api.textContent = "API injoignable"; api.className = "big ko";
-  }
-}
-refresh(); setInterval(refresh, 2000);
-</script>
-</body>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>web</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
 </html>
