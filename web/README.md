@@ -1,5 +1,16 @@
 # React + Vite
 
+## Lancement local
+
+Depuis ce dossier :
+
+```bash
+npm install
+npm run dev
+```
+
+L’application est toujours disponible sur http://localhost:3000.
+
 This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
 
 Currently, two official plugins are available:

@@ -50,7 +50,8 @@ class Event(BaseModel):
 
 @contextmanager
 def db():
-    conn = sqlite3.connect(DB_PATH, timeout=10)
+    conn = sqlite3.connect(DB_PATH, timeout=2)
+    conn.execute("PRAGMA busy_timeout=2000")
     try:
         yield conn
         conn.commit()
@@ -61,6 +62,7 @@ def db():
 def init_db():
     with db() as c:
         c.execute("PRAGMA journal_mode=WAL")
+        c.execute("PRAGMA busy_timeout=2000")
         c.execute(
             """CREATE TABLE IF NOT EXISTS events(
                 event_id TEXT PRIMARY KEY, video_id TEXT, source TEXT, seq INTEGER,
@@ -129,8 +131,10 @@ def stats():
     with db() as c:
         total = c.execute("SELECT COUNT(*) FROM events").fetchone()[0]
         last = c.execute("SELECT MAX(t_cloud_ms) FROM events").fetchone()[0]
-        lats = sorted(r[0] for r in c.execute("SELECT latency_ms FROM events"))
-        wan = sorted(r[0] for r in c.execute("SELECT t_cloud_ms - t_edge_ms FROM events"))
+        lats = sorted(r[0] for r in c.execute(
+            "SELECT latency_ms FROM events ORDER BY t_cloud_ms DESC LIMIT 10000"))
+        wan = sorted(r[0] for r in c.execute(
+            "SELECT t_cloud_ms - t_edge_ms FROM events ORDER BY t_cloud_ms DESC LIMIT 10000"))
     now_ms = int(time.time() * 1000)
     return {
         "total_events": total,

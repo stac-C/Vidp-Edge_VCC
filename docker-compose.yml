@@ -61,8 +61,7 @@ services:
     depends_on: [prometheus]
 
   web:
-    image: nginx:1.27-alpine
-    volumes: ["./web:/usr/share/nginx/html:ro"]
+    build: ./web
     ports: ["3000:80"]
     depends_on: [cloud-api]
 

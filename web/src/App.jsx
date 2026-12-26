@@ -11,30 +11,49 @@ function App() {
   const [events, setEvents] = useState([])
 
   useEffect(() => {
-    const host = window.location.hostname || 'localhost'
-    const base = `http://${host}:8000`
+    const base = import.meta.env.VITE_API_URL || '/api'
+    let refreshInProgress = false
 
-    async function refresh() {
+    async function fetchJson(path) {
+      const controller = new AbortController()
+      const timeout = window.setTimeout(() => controller.abort(), 4000)
       try {
-        const [sRes, eRes] = await Promise.all([
-          fetch(`${base}/stats`),
-          fetch(`${base}/events?limit=15`),
-        ])
-        if (!sRes.ok || !eRes.ok) throw new Error('HTTP error')
+        const response = await fetch(`${base}${path}`, { signal: controller.signal })
+        if (!response.ok) throw new Error(`HTTP ${response.status}`)
+        return await response.json()
+      } finally {
+        window.clearTimeout(timeout)
+      }
+    }
 
-        const s = await sRes.json()
-        const e = await eRes.json()
-
+    async function refreshStats() {
+      try {
+        const s = await fetchJson('/stats')
         setApiStatus({ text: 'API OK', ok: true })
         setStats({
           edge_connected: Boolean(s.edge_connected),
           total_events: s.total_events ?? 0,
           p95: s.latency_ms?.p95 ?? '—',
         })
-        setEvents(Array.isArray(e) ? e : [])
       } catch {
         setApiStatus({ text: 'API injoignable', ok: false })
       }
+    }
+
+    async function refreshEvents() {
+      try {
+        const e = await fetchJson('/events?limit=15')
+        setEvents(Array.isArray(e) ? e : [])
+      } catch {
+        setEvents([])
+      }
+    }
+
+    async function refresh() {
+      if (refreshInProgress) return
+      refreshInProgress = true
+      await Promise.all([refreshStats(), refreshEvents()])
+      refreshInProgress = false
     }
 
     refresh()
