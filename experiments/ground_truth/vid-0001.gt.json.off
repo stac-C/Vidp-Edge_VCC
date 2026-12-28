@@ -1,0 +1,8 @@
+{
+  "video": "vid-0001.avi",
+  "fps": 10.0,
+  "episodes": [
+    {"label": "continu", "start_s": 0.0, "end_s": 79.5, "useful": true}
+  ],
+  "distractors": []
+}

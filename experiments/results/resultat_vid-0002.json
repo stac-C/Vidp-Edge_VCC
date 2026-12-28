@@ -1,0 +1,34 @@
+{
+  "summary": {
+    "video_id": "vid-0002",
+    "fps": 26.130407542672025,
+    "frames_read": 190,
+    "frames_analyzed": 38,
+    "wall_s": 3.2,
+    "proc_fps": 59.4,
+    "detect_ms_mean": 9.57,
+    "episodes": [],
+    "n_episodes": 0,
+    "n_selected": 0,
+    "source_bytes": 8801895,
+    "events_bytes": 0,
+    "clips_bytes_all": 0,
+    "clips_bytes_selected": 0
+  },
+  "evaluation": {
+    "episodes_detected": 0,
+    "episodes_ground_truth": 0,
+    "detection_precision": null,
+    "detection_recall": null,
+    "selection_precision": null,
+    "selection_recall_useful": null,
+    "detection_delay_s": {
+      "mean": null,
+      "max": null
+    },
+    "bytes_source": 8801895,
+    "bytes_to_transfer": 0,
+    "volume_avoided_pct": 100.0,
+    "details": []
+  }
+}
