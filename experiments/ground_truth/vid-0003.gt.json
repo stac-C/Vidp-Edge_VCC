@@ -1,0 +1,8 @@
+{
+  "video": "vid-0003.MP4",
+  "fps": 26.11,
+  "episodes": [
+    {"label": "P1", "start_s": 1.7, "end_s": 5.5, "useful": true}
+  ],
+  "distractors": []
+}
