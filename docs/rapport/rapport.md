@@ -26,6 +26,20 @@ Edge (détection + buffer SQLite + envoi) ──► Toxiproxy (WAN simulé) ─�
 
 Déploiement AWS : [À COMPLÉTER — Princesse, Claudy : ce qui a réellement été déployé, région, URL publique]
 
+### Vérification du déploiement local
+Le 29/12/2026, le projet a été installé depuis le dépôt sur un second poste Windows (Docker Desktop, Git Bash) par Lynn Sha. Les 6 services ont démarré et le test de bout en bout a réussi.
+
+![Six services démarrés et smoke test réussi : 399 événements reçus](captures/docker-smoke-test.jpg)
+*Figure 1. `docker compose ps` et `scripts/smoke_test.sh`.*
+
+![Page liste du dashboard](captures/dashboard-liste.jpg)
+*Figure 2. Dashboard : état de l'API et de l'Edge, liste des événements.*
+
+![Page détail d'un événement](captures/dashboard-detail.jpg)
+*Figure 3. Page détail : informations de l'événement et détections.*
+
+Ces événements sont **factices** (`SOURCE_MODE=synthetic`) : ils valident le circuit Edge → API → dashboard, pas la détection. La latence affichée (p95 = 22 ms) est mesurée sur une seule machine, sans perturbation du réseau ; elle ne représente pas une liaison vers AWS.
+
 ## 4. Protocole de mesure
 - **Latence** = `t_cloud_ms − t_capture_ms` (de la capture de la première image détectée à l'enregistrement dans le Cloud).
 - **Perte** : événement produit par l'Edge mais absent du Cloud après synchronisation.
@@ -59,17 +73,67 @@ Source : `experiments/results/cout_vid-*.csv` (branche `feature/edge-cout`, à f
 | A Cloud-only | [À COMPLÉTER — Steve] | | | | | | |
 | B Edge-first | [À COMPLÉTER — Steve] | | | | | | |
 | C Hybride adaptatif | [À COMPLÉTER — Steve, Divane] | | | | | | |
-| D Coupure 2 min | [À COMPLÉTER — Divane] | | | | | | |
+| D Coupure 2 min (événements retardés) | 62,1 s | 116,9 s | 121,7 s | non mesuré | 0 | 0 | 7 s |
 | E Débit 5 ou 10 Mbit/s | [À COMPLÉTER — Divane] | | | | | | |
+
+Le scénario D a été exécuté **une seule fois**, sur un poste local et avec des événements factices ; la feuille de route en prévoit trois. Détail en section 6.
 
 Un scénario non exécuté doit être écrit « non réalisé », avec la raison.
 
 ## 6. Résilience et reprise
-Un envoi échoué est retenté après 0,5 s, puis le délai double jusqu'à 5 s. Courbe de backlog et analyse : [À COMPLÉTER — Divane]
+Un envoi échoué est retenté après 0,5 s, puis le délai double jusqu'à 5 s. L'événement n'est acquitté qu'après la réponse du Cloud.
+
+### Test de coupure de 2 minutes (scénario D)
+Essai lancé par Lynn Sha le 29/12/2026 à 11h47 avec `CUT_SECONDS=120 bash scripts/resilience_check.sh`. Le WAN est simulé par Toxiproxy et l'Edge produit 2 événements par seconde.
+
+| Moment | Événements dans le Cloud | Backlog |
+|---|---|---|
+| Avant la coupure | 2604 | 0 |
+| Fin de la coupure | 2605 | 236 |
+| Après la reprise (7 s) | 2863 | 2 au plus (seuil du script) |
+
+![Résultat du script et des compteurs](captures/coupure-terminal.jpg)
+*Figure 6. Résultat du test, puis compteurs relevés après la reprise.*
+
+![Courbes du backlog et de la latence](captures/coupure-courbes.png)
+*Figure 7. Backlog et latence reconstruits à partir des données brutes. Zone grise : du premier événement retardé à la première réception après la coupure.*
+
+![Grafana pendant le test de coupure](captures/coupure-grafana.jpg)
+*Figure 8. Le même test vu dans Grafana.*
+
+| Événements | Nombre | p50 | p95 | p99 | Maximum |
+|---|---|---|---|---|---|
+| Avant la coupure | 2605 | 13 ms | 22 ms | 24 ms | 176 ms |
+| Retardés par la coupure (plus de 1 s) | 255 | 62,1 s | 116,9 s | 121,7 s | 122,7 s |
+| Après | 508 | 13 ms | 23 ms | 24 ms | 908 ms |
+
+**Analyse**
+- **Continuité** : l'Edge a continué à produire des événements pendant toute la coupure.
+- **Pertes : 0.** Les 3368 numéros de séquence exportés se suivent sans aucun trou.
+- **Doublons : 0.** Le compteur `cloud_duplicates_total` est resté à 0 et tous les `event_id` sont uniques.
+- **Reprise** : 7 s selon le script. D'après les données brutes, les 255 événements retardés ont été reçus en 5,7 s.
+- **Latence** : elle atteint environ 2 minutes, car les événements attendent le retour du réseau. Ils arrivent en retard, mais dans l'ordre et sans perte.
+- **Backlog** : la métrique indique 236, car elle n'est actualisée qu'entre deux tentatives d'envoi. Le maximum reconstruit est de 246.
+
+**Limites** : un seul essai, événements factices, Edge et Cloud sur la même machine, métadonnées seules (pas d'extraits vidéo).
+
+Données brutes : `experiments/results/coupure_2min.csv`. Calculs et courbe : `experiments/analyse_coupure.py` (percentiles au rang le plus proche).
+
+Relecture : [À COMPLÉTER — Divane]
 
 ## 7. Observabilité
 Prometheus collecte les métriques de l'Edge et de l'API. Le tableau Grafana « VidP-Edge — Phases 1-2 » montre le backlog, l'état du WAN, les événements reçus, la latence p95, les épisodes et la durée de détection.
-Captures : [À COMPLÉTER — Lynn Sha]
+
+![Grafana : backlog Edge et connexion WAN](captures/grafana-backlog-wan.jpg)
+*Figure 4. Fonctionnement nominal le 29/12/2026 : backlog à 0 et WAN connecté.*
+
+![Grafana : événements reçus par seconde et latence p95](captures/grafana-debit-latence.jpg)
+*Figure 5. Environ 2 événements reçus par seconde et latence p95 proche de 24 ms.*
+
+- Le débit de 2 événements par seconde correspond au réglage du générateur (`EVENT_RATE=2`).
+- Le dashboard affiche 22 ms et Grafana environ 24 ms : l'API calcule le percentile sur les valeurs exactes, alors que Prometheus l'estime à partir d'intervalles (histogramme).
+- Les panneaux « Épisodes » et « Durée de détection » affichent *No data*, car aucune vidéo n'était analysée pendant cet essai.
+- Ces courbes montrent un fonctionnement sans perturbation. Le test de coupure est présenté en section 6.
 
 ## 8. Sécurité et modèle de menace
 En place : `.env`, clés et fichiers `*.tfvars` ignorés par Git ; conteneur de l'API non-root ; bucket S3 décrit dans Terraform avec accès public bloqué et chiffrement.
