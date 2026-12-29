@@ -61,3 +61,8 @@ th, td {
 th {
   background: #f1f5f9;
 }
+
+.event-id,
+td a {
+  overflow-wrap: anywhere;
+}
