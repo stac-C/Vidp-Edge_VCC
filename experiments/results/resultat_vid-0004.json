@@ -1,0 +1,139 @@
+{
+  "summary": {
+    "video_id": "vid-0004",
+    "fps": 25.42937906029766,
+    "frames_read": 923,
+    "frames_analyzed": 185,
+    "wall_s": 17.66,
+    "proc_fps": 52.3,
+    "detect_ms_mean": 10.91,
+    "episodes": [
+      {
+        "event_id": "edge-cli-vid-0004-L0-E0000",
+        "clip_id": "clip-edge-cli-vid-0004-L0-E0000",
+        "video_id": "vid-0004",
+        "start_s": 4.129,
+        "end_s": 6.685,
+        "clip_s": 6.37,
+        "clip_bytes": 1231750,
+        "peak_conf": 0.99,
+        "clip_required": true,
+        "path": "clips_out\\clip-edge-cli-vid-0004-L0-E0000.mp4"
+      },
+      {
+        "event_id": "edge-cli-vid-0004-L0-E0001",
+        "clip_id": "clip-edge-cli-vid-0004-L0-E0001",
+        "video_id": "vid-0004",
+        "start_s": 11.994,
+        "end_s": 14.943,
+        "clip_s": 6.76,
+        "clip_bytes": 1344980,
+        "peak_conf": 0.99,
+        "clip_required": true,
+        "path": "clips_out\\clip-edge-cli-vid-0004-L0-E0001.mp4"
+      },
+      {
+        "event_id": "edge-cli-vid-0004-L0-E0002",
+        "clip_id": "clip-edge-cli-vid-0004-L0-E0002",
+        "video_id": "vid-0004",
+        "start_s": 16.713,
+        "end_s": 18.876,
+        "clip_s": 5.98,
+        "clip_bytes": 1170644,
+        "peak_conf": 0.99,
+        "clip_required": true,
+        "path": "clips_out\\clip-edge-cli-vid-0004-L0-E0002.mp4"
+      },
+      {
+        "event_id": "edge-cli-vid-0004-L0-E0003",
+        "clip_id": "clip-edge-cli-vid-0004-L0-E0003",
+        "video_id": "vid-0004",
+        "start_s": 21.039,
+        "end_s": 22.808,
+        "clip_s": 5.58,
+        "clip_bytes": 1148749,
+        "peak_conf": 0.99,
+        "clip_required": true,
+        "path": "clips_out\\clip-edge-cli-vid-0004-L0-E0003.mp4"
+      },
+      {
+        "event_id": "edge-cli-vid-0004-L0-E0004",
+        "clip_id": "clip-edge-cli-vid-0004-L0-E0004",
+        "video_id": "vid-0004",
+        "start_s": 28.314,
+        "end_s": 32.443,
+        "clip_s": 7.94,
+        "clip_bytes": 1607768,
+        "peak_conf": 0.99,
+        "clip_required": true,
+        "path": "clips_out\\clip-edge-cli-vid-0004-L0-E0004.mp4"
+      }
+    ],
+    "n_episodes": 5,
+    "n_selected": 5,
+    "source_bytes": 42065626,
+    "events_bytes": 1497,
+    "clips_bytes_all": 6503891,
+    "clips_bytes_selected": 6503891
+  },
+  "evaluation": {
+    "episodes_detected": 5,
+    "episodes_ground_truth": 4,
+    "detection_precision": 0.8,
+    "detection_recall": 1.0,
+    "selection_precision": 0.8,
+    "selection_recall_useful": 1.0,
+    "detection_delay_s": {
+      "mean": 0.12,
+      "max": 0.31
+    },
+    "bytes_source": 42065626,
+    "bytes_to_transfer": 6505388,
+    "volume_avoided_pct": 84.5,
+    "details": [
+      {
+        "event_id": "edge-cli-vid-0004-L0-E0000",
+        "start_s": 4.129,
+        "end_s": 6.685,
+        "clip_required": true,
+        "matches": [
+          "P1"
+        ]
+      },
+      {
+        "event_id": "edge-cli-vid-0004-L0-E0001",
+        "start_s": 11.994,
+        "end_s": 14.943,
+        "clip_required": true,
+        "matches": [
+          "P2"
+        ]
+      },
+      {
+        "event_id": "edge-cli-vid-0004-L0-E0002",
+        "start_s": 16.713,
+        "end_s": 18.876,
+        "clip_required": true,
+        "matches": []
+      },
+      {
+        "event_id": "edge-cli-vid-0004-L0-E0003",
+        "start_s": 21.039,
+        "end_s": 22.808,
+        "clip_required": true,
+        "matches": [
+          "P3"
+        ]
+      },
+      {
+        "event_id": "edge-cli-vid-0004-L0-E0004",
+        "start_s": 28.314,
+        "end_s": 32.443,
+        "clip_required": true,
+        "matches": [
+          "P4"
+        ]
+      }
+    ]
+  }
+}
