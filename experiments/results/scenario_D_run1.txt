@@ -1,0 +1,5 @@
+﻿Avant coupure : cloud=271 backlog=0.0
+WAN coupé
+Fin de coupure : cloud=273 backlog=236.0
+WAN rétabli
+Reprise : backlog vidé en 7 s ; cloud=528
