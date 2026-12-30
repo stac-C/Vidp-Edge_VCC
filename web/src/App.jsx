@@ -1,5 +1,15 @@
 import { useState, useEffect } from 'react'
+import EventDetail from './EventDetail.jsx'
+import { getJson } from './api.js'
 import './App.css'
+
+const DETAIL_PREFIX = '#/evenement/'
+
+// L'adresse porte l'identifiant (#/evenement/<event_id>) : le bouton Retour du navigateur fonctionne.
+function readSelectedId() {
+  const { hash } = window.location
+  return hash.startsWith(DETAIL_PREFIX) ? decodeURIComponent(hash.slice(DETAIL_PREFIX.length)) : null
+}
 
 function App() {
   const [apiStatus, setApiStatus] = useState({ text: '…', ok: null })
@@ -9,26 +19,21 @@ function App() {
     p95: '…',
   })
   const [events, setEvents] = useState([])
+  const [selectedId, setSelectedId] = useState(readSelectedId)
+  const [selectedEvent, setSelectedEvent] = useState(null)
 
   useEffect(() => {
-    const base = import.meta.env.VITE_API_URL || '/api'
-    let refreshInProgress = false
+    const onHashChange = () => setSelectedId(readSelectedId())
+    window.addEventListener('hashchange', onHashChange)
+    return () => window.removeEventListener('hashchange', onHashChange)
+  }, [])
 
-    async function fetchJson(path) {
-      const controller = new AbortController()
-      const timeout = window.setTimeout(() => controller.abort(), 4000)
-      try {
-        const response = await fetch(`${base}${path}`, { signal: controller.signal })
-        if (!response.ok) throw new Error(`HTTP ${response.status}`)
-        return await response.json()
-      } finally {
-        window.clearTimeout(timeout)
-      }
-    }
+  useEffect(() => {
+    let refreshInProgress = false
 
     async function refreshStats() {
       try {
-        const s = await fetchJson('/stats')
+        const s = await getJson('/stats')
         setApiStatus({ text: 'API OK', ok: true })
         setStats({
           edge_connected: Boolean(s.edge_connected),
@@ -42,7 +47,7 @@ function App() {
 
     async function refreshEvents() {
       try {
-        const e = await fetchJson('/events?limit=15')
+        const e = await getJson('/events?limit=15')
         setEvents(Array.isArray(e) ? e : [])
       } catch {
         setEvents([])
@@ -65,7 +70,7 @@ function App() {
     <div className="dashboard">
       <header>
         <h2 style={{ margin: 0 }}>VidP-Edge — Dashboard</h2>
-        <small>Application React (Phase 1 — Lynn Sha)</small>
+        <small>Événements reçus de l'Edge</small>
       </header>
 
       <main>
@@ -95,6 +100,13 @@ function App() {
           </div>
         </div>
 
+        {selectedId ? (
+          <EventDetail
+            key={selectedId}
+            eventId={selectedId}
+            initialEvent={selectedEvent?.event_id === selectedId ? selectedEvent : null}
+          />
+        ) : (
         <table>
           <thead>
             <tr>
@@ -108,7 +120,14 @@ function App() {
           <tbody>
             {events.map((x) => (
               <tr key={x.event_id}>
-                <td>{x.event_id}</td>
+                <td>
+                  <a
+                    href={DETAIL_PREFIX + encodeURIComponent(x.event_id)}
+                    onClick={() => setSelectedEvent(x)}
+                  >
+                    {x.event_id}
+                  </a>
+                </td>
                 <td>{x.source}</td>
                 <td>{(x.detections || []).map((d) => d.class).join(', ') || '—'}</td>
                 <td>{x.latency_ms}</td>
@@ -117,6 +136,7 @@ function App() {
             ))}
           </tbody>
         </table>
+        )}
       </main>
     </div>
   )
